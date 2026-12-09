@@ -65,6 +65,7 @@ class HeadHunterSource:
         per_query: int = 15,
         fetch_details: bool = True,
         timeout_seconds: float = 15.0,
+        access_token: str = "",
         user_agent: str = "job-scout-ai/0.1 (portfolio-project)",
     ) -> None:
         self.experience = experience
@@ -72,10 +73,13 @@ class HeadHunterSource:
         self.per_query = per_query
         self.fetch_details = fetch_details
         self.timeout_seconds = timeout_seconds
+        self.access_token = access_token.strip()
         self.user_agent = user_agent
 
     async def fetch(self, queries: Iterable[str]) -> List[Vacancy]:
         headers = {"User-Agent": self.user_agent, "Accept": "application/json"}
+        if self.access_token:
+            headers["Authorization"] = f"Bearer {self.access_token}"
         dedup: Dict[str, Vacancy] = {}
 
         async with httpx.AsyncClient(

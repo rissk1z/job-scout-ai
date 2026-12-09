@@ -13,6 +13,7 @@ from job_scout.llm.scorer import LLMScorer, MockLLMScorer, ScorerProtocol
 from job_scout.notifiers.telegram import TelegramNotifier
 from job_scout.pipeline import JobScoutPipeline, render_markdown_report
 from job_scout.sources.demo import DemoVacancySource
+from job_scout.sources.habr import HabrCareerSource
 from job_scout.sources.hh import HeadHunterSource
 from job_scout.storage.sqlite import VacancyRepository
 
@@ -28,12 +29,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     scan = sub.add_parser("scan", help="Fetch, prefilter, score, and optionally notify")
+    scan.add_argument("--source", choices=["hh", "habr", "demo"], default="habr", help="Vacancy source (default: habr)")
     scan.add_argument("--demo", action="store_true", help="Run offline on built-in demo vacancies")
     scan.add_argument("--mock-llm", action="store_true", help="Use offline deterministic mock scorer")
     scan.add_argument("--dry-run", action="store_true", help="Do not send Telegram notifications")
     scan.add_argument("--output", type=Path, default=None, help="Save digest report to a Markdown file")
 
     watch = sub.add_parser("watch", help="Run scan periodically in a loop (for 24/7 PC/Docker mode)")
+    watch.add_argument("--source", choices=["hh", "habr", "demo"], default="habr", help="Vacancy source (default: habr)")
     watch.add_argument("--interval-minutes", type=int, default=120, help="Minutes between scans")
     watch.add_argument("--demo", action="store_true", help="Run offline on built-in demo vacancies")
     watch.add_argument("--mock-llm", action="store_true", help="Use offline deterministic mock scorer")
@@ -48,16 +51,19 @@ async def _run_scan(args: argparse.Namespace, settings: Settings) -> int:
     profile = load_profile(settings.profile_path)
     repo = VacancyRepository(settings.db_path)
 
-    source = (
-        DemoVacancySource()
-        if args.demo
-        else HeadHunterSource(
+    source_name = "demo" if args.demo else getattr(args, "source", "habr")
+    if source_name == "demo":
+        source = DemoVacancySource()
+    elif source_name == "hh":
+        source = HeadHunterSource(
             experience=settings.hh_experience,
             area=settings.hh_area,
             per_query=settings.hh_per_query,
             fetch_details=settings.hh_fetch_details,
+            access_token=settings.hh_access_token,
         )
-    )
+    else:
+        source = HabrCareerSource(per_query=settings.hh_per_query)
 
     scorer: ScorerProtocol
     if args.mock_llm or (args.demo and not settings.has_llm_credentials):

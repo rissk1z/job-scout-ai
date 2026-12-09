@@ -36,6 +36,7 @@ class Settings:
     hh_per_query: int = 15
     hh_area: Optional[str] = "113"
     hh_fetch_details: bool = True
+    hh_access_token: str = ""
 
     min_notify_score: int = 65
     profile_path: Path = Path("profile.example.json")
@@ -79,6 +80,7 @@ class Settings:
             hh_per_query=int(os.getenv("HH_PER_QUERY", "15")),
             hh_area=area,
             hh_fetch_details=_parse_bool(os.getenv("HH_FETCH_DETAILS", "true"), True),
+            hh_access_token=os.getenv("HH_ACCESS_TOKEN", "").strip(),
             min_notify_score=int(os.getenv("MIN_NOTIFY_SCORE", "65")),
             profile_path=Path(os.getenv("PROFILE_PATH", "profile.example.json")),
             db_path=Path(os.getenv("DB_PATH", "data/job_scout.sqlite3")),
