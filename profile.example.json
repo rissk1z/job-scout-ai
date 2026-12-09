@@ -1,0 +1,54 @@
+{
+  "candidate_name": "Dmitry",
+  "summary": "1st-year CS/Tech student targeting junior/intern roles in AI Automation, Python + LLM integrations, and Telegram bots. Comfortable shipping fast with AI coding tools while maintaining clean architecture, Pydantic validation, and automated tests.",
+  "skills": [
+    "Python 3.11+",
+    "asyncio",
+    "aiohttp",
+    "aiogram 3",
+    "WebSockets",
+    "SQLite",
+    "LLM APIs (Claude, DeepSeek, OpenAI-compatible)",
+    "Prompt Engineering",
+    "JSON / Pydantic validation",
+    "pytest",
+    "Git"
+  ],
+  "flagship_project": "Polymarket Signal Bot: real-time WebSocket anomaly detector in Python with background Claude web-search enrichment, shadow-mode LLM evaluation, guardrails, and 212 pytest tests.",
+  "preferences": {
+    "remote_preferred": true,
+    "part_time_or_intern_friendly": true,
+    "target_roles": [
+      "AI Automation Engineer",
+      "Junior Python Developer",
+      "Intern Python / LLM Developer",
+      "Telegram Bot Developer"
+    ]
+  },
+  "exclude_title_keywords": [
+    "senior",
+    "lead",
+    "staff",
+    "principal",
+    "architect",
+    "тимлид",
+    "ведущий",
+    "руководитель",
+    "директор",
+    "head of",
+    "1c",
+    "1с",
+    "php",
+    "java ",
+    "c++",
+    "golang"
+  ],
+  "exclude_description_keywords": [
+    "опыт работы от 3 лет",
+    "опыт от 3 лет",
+    "от 4 лет",
+    "от 5 лет",
+    "3+ years",
+    "5+ years"
+  ]
+}

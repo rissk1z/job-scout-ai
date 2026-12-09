@@ -1,0 +1,9 @@
+services:
+  job-scout:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./profile.example.json:/app/profile.example.json:ro
+    command: ["scan"]
