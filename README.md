@@ -22,6 +22,7 @@ flowchart LR
 - **Provider-agnostic LLM layer:** works out of the box with **DeepSeek (`deepseek-chat`)**, **OpenRouter**, **Groq**, **Ollama**, or **OpenAI** by changing 3 env vars (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`).
 - **Structured output + guardrails:** LLM responses are parsed and strictly validated with **Pydantic** (`0..100` score, enum verdict, bounded bullet lists); raw vacancy text is isolated inside `<untrusted_vacancy_data>` tags to mitigate prompt injection.
 - **Idempotent storage:** SQLite in `WAL` mode prevents re-scoring or sending duplicate alerts across runs.
+- **Telegram delivery retry:** evaluated vacancies are saved before notification. If Telegram fails, the next scan retries eligible unsent alerts without another LLM call.
 - **Offline demo mode & CI:** runs end-to-end with `--demo --dry-run` without API keys or network access, backed by `pytest` + GitHub Actions.
 
 ---

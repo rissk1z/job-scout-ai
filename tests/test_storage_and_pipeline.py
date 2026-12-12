@@ -21,6 +21,18 @@ class DummyNotifier:
         self.sent.append(item)
 
 
+class FailsOnceNotifier(DummyNotifier):
+    def __init__(self) -> None:
+        super().__init__()
+        self.failed = False
+
+    async def send(self, item: ScreenedVacancy) -> None:
+        if not self.failed:
+            self.failed = True
+            raise RuntimeError("Telegram temporarily unavailable")
+        await super().send(item)
+
+
 @pytest.mark.asyncio
 async def test_pipeline_end_to_end_and_deduplication(tmp_path: Path) -> None:
     db_path = tmp_path / "test.sqlite3"
@@ -69,3 +81,30 @@ async def test_pipeline_end_to_end_and_deduplication(tmp_path: Path) -> None:
     assert stats["total"] == 4
     assert stats["passed_prefilter"] == 3
     assert stats["notified"] == 2
+
+
+@pytest.mark.asyncio
+async def test_failed_notification_is_retried_without_rescoring(tmp_path: Path) -> None:
+    repo = VacancyRepository(tmp_path / "retry.sqlite3")
+    notifier = FailsOnceNotifier()
+    pipeline = JobScoutPipeline(
+        source=DemoVacancySource(),
+        scorer=MockLLMScorer(),
+        repository=repo,
+        profile=CandidateProfile(candidate_name="Dmitry", summary="Python + LLM"),
+        min_notify_score=65,
+        notifier=notifier,  # type: ignore[arg-type]
+    )
+
+    first = await pipeline.run(["Python"])
+    assert first.notified == 1
+    assert repo.get_stats()["notified"] == 1
+
+    second = await pipeline.run(["Python"])
+    assert second.scored == 0
+    assert second.notified == 1
+    assert len(notifier.sent) == 2
+    assert repo.get_stats()["notified"] == 2
+
+    third = await pipeline.run(["Python"])
+    assert third.notified == 0

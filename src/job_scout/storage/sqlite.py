@@ -50,6 +50,16 @@ class VacancyRepository:
             row = conn.execute("SELECT 1 FROM vacancies WHERE id = ?", (vacancy_id,)).fetchone()
             return row is not None
 
+    def get_pending_evaluation(self, vacancy_id: str) -> Optional[VacancyEvaluation]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT evaluation_json FROM vacancies WHERE id = ? AND prefilter_passed = 1 AND notified = 0",
+                (vacancy_id,),
+            ).fetchone()
+        if row is None or row["evaluation_json"] is None:
+            return None
+        return VacancyEvaluation.model_validate_json(row["evaluation_json"])
+
     def save_rejected(self, vacancy: Vacancy, reason: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:

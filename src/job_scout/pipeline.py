@@ -56,6 +56,18 @@ class JobScoutPipeline:
 
         for vacancy in vacancies:
             if self.repository.has_seen(vacancy.id):
+                if not dry_run and self.notifier is not None:
+                    evaluation = self.repository.get_pending_evaluation(vacancy.id)
+                    if evaluation is not None and evaluation.match_score >= self.min_notify_score and evaluation.verdict != "skip":
+                        item = ScreenedVacancy(vacancy=vacancy, evaluation=evaluation, notified=False)
+                        try:
+                            await self.notifier.send(item)
+                            self.repository.mark_notified(vacancy.id)
+                            item.notified = True
+                            summary.notified += 1
+                        except Exception as exc:
+                            logger.warning("Failed to retry Telegram alert for %s: %s", vacancy.id, exc)
+                        summary.results.append(item)
                 summary.skipped_seen += 1
                 continue
 
@@ -82,15 +94,17 @@ class JobScoutPipeline:
                 and evaluation.verdict != "skip"
             )
 
+            self.repository.save_evaluated(vacancy, evaluation, notified=False)
+
             if should_notify and self.notifier is not None:
                 try:
                     await self.notifier.send(item)
+                    self.repository.mark_notified(vacancy.id)
                     item.notified = True
                     summary.notified += 1
                 except Exception as exc:
                     logger.warning("Failed to send Telegram alert for %s: %s", vacancy.id, exc)
 
-            self.repository.save_evaluated(vacancy, evaluation, notified=item.notified)
             summary.results.append(item)
 
         summary.results.sort(key=lambda x: x.evaluation.match_score, reverse=True)
