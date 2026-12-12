@@ -37,7 +37,7 @@ pip install -e ".[dev]"
 
 ### 2. Run instant offline demo (no API key needed)
 ```bash
-job-scout scan --demo --dry-run
+job-scout scan --demo --mock-llm --dry-run
 ```
 
 ### 3. Configure DeepSeek (or any OpenAI-compatible provider)
@@ -62,6 +62,8 @@ docker compose run --rm job-scout
 ```
 
 ---
+
+The [sample report](examples/demo-report.md) shows the output using built-in fictional vacancies and a deterministic mock scorer. Its score labels are demo values, not results from an LLM or real employers.
 
 ## Tests
 
